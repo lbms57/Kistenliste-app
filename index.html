@@ -1,0 +1,1485 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Kistenliste Herren 2</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --bg-card: #1e293b;
+    --bg-card-2: #273449;
+    --accent: #22c55e;
+    --accent-dark: #16a34a;
+    --danger: #ef4444;
+    --danger-dark: #dc2626;
+    --amber: #f59e0b;
+    --text: #f1f5f9;
+    --text-dim: #94a3b8;
+    --border: #334155;
+    --radius: 16px;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: linear-gradient(180deg, #0f172a 0%, #131c2e 100%);
+    color: var(--text);
+    min-height: 100vh;
+    padding-bottom: 90px;
+  }
+  header {
+    padding: 18px 16px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    background: rgba(15, 23, 42, 0.92);
+    backdrop-filter: blur(8px);
+    z-index: 10;
+    border-bottom: 1px solid var(--border);
+  }
+  header .title-block { text-align: left; }
+  header h1 {
+    margin: 0;
+    font-size: 1.15rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+  header .sub {
+    color: var(--text-dim);
+    font-size: 0.75rem;
+    margin-top: 2px;
+  }
+  .admin-toggle {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--bg-card-2);
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+    border-radius: 20px;
+    padding: 7px 12px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+  .admin-toggle.on {
+    color: var(--accent);
+    border-color: var(--accent);
+    background: rgba(34,197,94,0.1);
+  }
+
+  main { max-width: 560px; margin: 0 auto; padding: 16px 14px 20px; }
+  .view { display: none; animation: fadeIn .25s ease; }
+  .view.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px);} to { opacity: 1; transform: translateY(0);} }
+
+  nav.tabbar {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    display: flex;
+    background: rgba(19, 28, 46, 0.97);
+    backdrop-filter: blur(10px);
+    border-top: 1px solid var(--border);
+    padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+    z-index: 20;
+  }
+  nav.tabbar button {
+    flex: 1;
+    background: none;
+    border: none;
+    color: var(--text-dim);
+    font-size: 0.66rem;
+    padding: 7px 2px 5px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    border-radius: 12px;
+    font-weight: 600;
+    position: relative;
+  }
+  nav.tabbar button .ic { font-size: 1.2rem; }
+  nav.tabbar button.active { color: var(--accent); background: rgba(34,197,94,0.1); }
+  nav.tabbar button .lock-badge {
+    position: absolute;
+    top: 2px;
+    right: 14%;
+    font-size: 0.6rem;
+  }
+
+  .card {
+    background: var(--bg-card);
+    border-radius: var(--radius);
+    padding: 14px;
+    margin-bottom: 12px;
+    border: 1px solid var(--border);
+  }
+  .player-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px 14px;
+    margin-bottom: 10px;
+    gap: 10px;
+  }
+  .player-info { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .avatar {
+    width: 42px; height: 42px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #334155, #1e293b);
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 1rem;
+    flex-shrink: 0;
+    border: 1px solid var(--border);
+  }
+  .player-name { font-weight: 700; font-size: 0.98rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .player-count { font-size: 0.75rem; color: var(--text-dim); margin-top: 2px; }
+  .score {
+    font-weight: 800;
+    font-size: 1.15rem;
+    min-width: 44px;
+    text-align: center;
+    padding: 4px 8px;
+    border-radius: 10px;
+  }
+  .score.pos { color: var(--accent); background: rgba(34,197,94,0.12); }
+  .score.neg { color: var(--danger); background: rgba(239,68,68,0.12); }
+  .score.zero { color: var(--text-dim); background: rgba(148,163,184,0.1); }
+
+  .adjust-btns { display: flex; gap: 6px; }
+  .adjust-btns button {
+    width: 34px; height: 34px;
+    border-radius: 50%;
+    border: none;
+    font-weight: 800;
+    font-size: 1.1rem;
+    color: white;
+    cursor: pointer;
+  }
+  .btn-plus { background: var(--accent); }
+  .btn-minus { background: var(--danger); }
+
+  .summary-bar { display: flex; gap: 10px; margin-bottom: 14px; }
+  .summary-box {
+    flex: 1;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px;
+    text-align: center;
+  }
+  .summary-box .num { font-size: 1.4rem; font-weight: 800; }
+  .summary-box .lbl { font-size: 0.7rem; color: var(--text-dim); margin-top: 2px; }
+
+  .section-label {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin: 18px 0 10px;
+  }
+  .section-label:first-child { margin-top: 0; }
+
+  .action-choice { display: flex; gap: 10px; }
+  .action-choice button {
+    flex: 1;
+    padding: 16px 10px;
+    border-radius: var(--radius);
+    border: 2px solid var(--border);
+    background: var(--bg-card);
+    color: var(--text);
+    font-weight: 700;
+    font-size: 0.95rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+  .action-choice button .ic { font-size: 1.6rem; }
+  .action-choice button.selected.add { border-color: var(--danger); background: rgba(239,68,68,0.12); color: var(--danger); }
+  .action-choice button.selected.remove { border-color: var(--accent); background: rgba(34,197,94,0.12); color: var(--accent); }
+
+  .name-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .name-chip {
+    padding: 12px 8px;
+    border-radius: 12px;
+    border: 2px solid var(--border);
+    background: var(--bg-card);
+    color: var(--text);
+    font-weight: 600;
+    font-size: 0.9rem;
+    text-align: center;
+  }
+  .name-chip.selected { border-color: var(--accent); background: rgba(34,197,94,0.15); color: var(--accent); }
+
+  .reason-presets { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+  .preset-chip {
+    padding: 7px 12px;
+    border-radius: 20px;
+    background: var(--bg-card-2);
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+    font-size: 0.78rem;
+  }
+  .preset-chip.selected { background: rgba(34,197,94,0.15); color: var(--accent); border-color: var(--accent); }
+
+  textarea, input[type=text], input[type=number], input[type=password] {
+    width: 100%;
+    background: var(--bg-card-2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    color: var(--text);
+    padding: 12px;
+    font-size: 0.92rem;
+    font-family: inherit;
+    resize: none;
+  }
+  textarea::placeholder, input::placeholder { color: #64748b; }
+
+  .submit-btn {
+    width: 100%;
+    padding: 16px;
+    border-radius: var(--radius);
+    border: none;
+    background: var(--accent);
+    color: #06210f;
+    font-weight: 800;
+    font-size: 1rem;
+    margin-top: 20px;
+  }
+  .submit-btn:disabled { background: #334155; color: #64748b; }
+
+  .toast {
+    position: fixed;
+    top: 14px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-60px);
+    background: var(--accent);
+    color: #06210f;
+    padding: 10px 18px;
+    border-radius: 30px;
+    font-weight: 700;
+    font-size: 0.85rem;
+    z-index: 300;
+    transition: transform .3s ease;
+    white-space: nowrap;
+    max-width: 90vw;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  .lostopf-pool { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin: 14px 0 20px; }
+  .lostopf-pool .los {
+    padding: 6px 12px;
+    border-radius: 20px;
+    background: var(--bg-card-2);
+    border: 1px solid var(--border);
+    font-size: 0.78rem;
+    color: var(--text-dim);
+  }
+  .draw-btn {
+    width: 100%;
+    padding: 20px;
+    border-radius: var(--radius);
+    border: none;
+    background: linear-gradient(135deg, #22c55e, #16a34a);
+    color: #06210f;
+    font-weight: 800;
+    font-size: 1.15rem;
+    margin: 10px 0 22px;
+    box-shadow: 0 6px 20px rgba(34,197,94,0.25);
+  }
+  .draw-btn:disabled { background: #334155; color: #64748b; box-shadow: none; }
+  .result-box {
+    background: var(--bg-card);
+    border: 2px solid var(--accent);
+    border-radius: var(--radius);
+    padding: 30px 16px;
+    text-align: center;
+    display: none;
+  }
+  .result-box.show { display: block; animation: pop .4s ease; }
+  @keyframes pop { 0% { transform: scale(0.7); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+  .result-box .lbl { color: var(--text-dim); font-size: 0.85rem; margin-bottom: 8px; }
+  .result-box .winner { font-size: 2rem; font-weight: 900; color: var(--accent); }
+  .result-box .sub { font-size: 0.8rem; color: var(--text-dim); margin-top: 10px; }
+
+  .empty-state { text-align: center; padding: 40px 20px; color: var(--text-dim); }
+  .empty-state .ic { font-size: 2.5rem; margin-bottom: 10px; }
+
+  .settings-link { text-align: center; margin-top: 18px; }
+  .settings-link button { background: none; border: none; color: var(--text-dim); font-size: 0.78rem; text-decoration: underline; }
+
+  .add-player-row { display: flex; gap: 8px; margin-top: 10px; }
+  .add-player-row input { flex: 1; }
+  .add-player-row button { background: var(--accent); border: none; color: #06210f; font-weight: 800; border-radius: 12px; padding: 0 16px; }
+  .player-manage-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 4px; border-bottom: 1px solid var(--border); }
+  .player-manage-row button { background: rgba(239,68,68,0.15); color: var(--danger); border: none; border-radius: 8px; padding: 5px 10px; font-size: 0.75rem; font-weight: 700; }
+
+  .share-btn {
+    width: 100%;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    padding: 13px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    background: var(--bg-card);
+    color: var(--text);
+    font-weight: 700;
+    font-size: 0.92rem;
+    margin-bottom: 14px;
+  }
+  .share-btn .ic { font-size: 1.1rem; }
+
+  /* Overlays (share + admin) */
+  .overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(5, 9, 18, 0.88);
+    backdrop-filter: blur(4px);
+    z-index: 200;
+    padding: 20px 14px;
+    overflow-y: auto;
+  }
+  .overlay.show { display: block; }
+  .overlay-toolbar { max-width: 460px; margin: 0 auto 12px; display: flex; justify-content: flex-end; gap: 8px; }
+  .overlay-toolbar button {
+    background: var(--bg-card-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 10px;
+    padding: 9px 14px;
+    font-size: 0.8rem;
+    font-weight: 700;
+  }
+  .overlay-toolbar button.primary { background: var(--accent); color: #06210f; border: none; }
+
+  #share-card {
+    max-width: 460px; margin: 0 auto;
+    background: #10182b;
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 24px 20px 20px;
+  }
+  .share-header { text-align: center; padding-bottom: 16px; margin-bottom: 14px; border-bottom: 1px dashed var(--border); }
+  .share-header h2 { margin: 0; font-size: 1.25rem; font-weight: 800; }
+  .share-header .share-date { color: var(--text-dim); font-size: 0.78rem; margin-top: 4px; }
+  .share-row { display: flex; align-items: center; justify-content: space-between; padding: 11px 4px; border-bottom: 1px solid rgba(51,65,85,0.5); }
+  .share-row:last-child { border-bottom: none; }
+  .share-row .share-name { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1rem; }
+  .share-row .share-avatar {
+    width: 34px; height: 34px; border-radius: 50%;
+    background: linear-gradient(135deg, #334155, #1e293b);
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 0.85rem; border: 1px solid var(--border); flex-shrink: 0;
+  }
+  .share-row .share-score { font-weight: 800; font-size: 1.15rem; padding: 3px 12px; border-radius: 10px; }
+  .share-footer { text-align: center; margin-top: 16px; padding-top: 14px; border-top: 1px dashed var(--border); color: var(--text-dim); font-size: 0.72rem; }
+
+  #admin-card {
+    max-width: 400px; margin: 40px auto 0;
+    background: #10182b;
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 26px 22px;
+    text-align: center;
+  }
+  #admin-card h3 { margin: 0 0 6px; font-size: 1.1rem; }
+  #admin-card p { color: var(--text-dim); font-size: 0.82rem; margin: 0 0 16px; }
+  #admin-card input { text-align: center; letter-spacing: 4px; font-size: 1.2rem; margin-bottom: 12px; }
+  #admin-card .submit-btn { margin-top: 4px; }
+  #admin-loggedin-block { display: none; }
+  .admin-status-row {
+    display: flex; align-items: center; justify-content: center;
+    gap: 8px; margin-bottom: 18px; color: var(--accent); font-weight: 700;
+  }
+  .logout-btn {
+    width: 100%; padding: 12px; border-radius: 12px; border: 1px solid var(--danger);
+    background: rgba(239,68,68,0.1); color: var(--danger); font-weight: 700; margin-top: 10px;
+  }
+  .pin-change-row { display: flex; gap: 8px; margin-top: 6px; }
+  .pin-change-row input { flex: 1; }
+  .pin-change-row button { background: var(--bg-card-2); border: 1px solid var(--border); color: var(--text); border-radius: 10px; padding: 0 14px; font-weight: 700; }
+
+  /* locked state */
+  .locked-card {
+    text-align: center;
+    padding: 50px 24px;
+    background: var(--bg-card);
+    border: 1px dashed var(--border);
+    border-radius: var(--radius);
+  }
+  .locked-card .ic { font-size: 2.6rem; margin-bottom: 12px; }
+  .locked-card h3 { margin: 0 0 6px; font-size: 1.05rem; }
+  .locked-card p { color: var(--text-dim); font-size: 0.85rem; margin: 0 0 18px; }
+  .locked-card button {
+    background: var(--accent); color: #06210f; border: none;
+    padding: 12px 22px; border-radius: 12px; font-weight: 800; font-size: 0.9rem;
+  }
+
+  /* Katalog */
+  .katalog-row {
+    display: flex; align-items: center; justify-content: space-between;
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: 14px; padding: 12px 14px; margin-bottom: 8px;
+  }
+  .katalog-row .k-name { font-weight: 700; font-size: 0.92rem; }
+  .katalog-row .k-cost { font-size: 0.78rem; color: var(--text-dim); margin-top: 2px; }
+  .katalog-row .k-right { display: flex; align-items: center; gap: 8px; }
+  .katalog-cost-badge {
+    background: rgba(239,68,68,0.12); color: var(--danger);
+    font-weight: 800; padding: 4px 10px; border-radius: 10px; font-size: 0.9rem; white-space: nowrap;
+  }
+  .k-del-btn { background: rgba(239,68,68,0.15); color: var(--danger); border: none; border-radius: 8px; padding: 6px 9px; font-size: 0.7rem; font-weight: 700; }
+  .katalog-add-form { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+  .katalog-add-form .row2 { display: flex; gap: 8px; }
+  .katalog-add-form .row2 input:first-child { flex: 2; }
+  .katalog-add-form .row2 input:last-child { flex: 1; }
+  .katalog-add-form button {
+    background: var(--accent); color: #06210f; border: none; border-radius: 12px;
+    padding: 12px; font-weight: 800; font-size: 0.9rem;
+  }
+
+  .katalog-chip {
+    display: block;
+    width: 100%;
+    text-align: left;
+    padding: 12px 14px;
+    border-radius: 12px;
+    border: 2px solid var(--border);
+    background: var(--bg-card);
+    color: var(--text);
+    margin-bottom: 8px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .katalog-chip.selected { border-color: var(--danger); background: rgba(239,68,68,0.12); color: var(--danger); }
+
+  /* Strafenübersicht */
+  .strafen-person-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px;
+    margin-bottom: 12px;
+  }
+  .strafen-person-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+  .strafen-entry {
+    display: flex; justify-content: space-between; font-size: 0.8rem;
+    padding: 6px 0; border-bottom: 1px solid rgba(51,65,85,0.4); color: var(--text-dim);
+  }
+  .strafen-entry:last-child { border-bottom: none; }
+  .strafen-entry .amt { color: var(--danger); font-weight: 700; }
+</style>
+</head>
+<body>
+
+<div id="config-missing" style="display:none; position:fixed; inset:0; z-index:500; background:#0f172a; padding:24px 18px; overflow-y:auto; flex-direction:column; align-items:center; justify-content:center;">
+  <div style="max-width:420px; background:#1e293b; border:1px solid #334155; border-radius:20px; padding:28px 22px; text-align:center;">
+    <div style="font-size:2.4rem; margin-bottom:10px;">⚙️</div>
+    <h2 style="margin:0 0 10px; font-size:1.15rem;">Noch nicht eingerichtet</h2>
+    <p style="color:#94a3b8; font-size:0.85rem; line-height:1.5; margin:0 0 14px;">
+      Diese Website braucht noch drei Angaben, damit sie mit deinem GitHub-Daten-Repo verbunden ist.
+      Öffne die <code>index.html</code>-Datei und trage im Abschnitt <code>GITHUB_CONFIG</code> ganz oben im
+      Script deinen GitHub-Benutzernamen, den Namen deines Daten-Repos und deinen Access-Token ein –
+      dann diese Datei speichern und erneut hochladen/committen.
+    </p>
+    <p style="color:#94a3b8; font-size:0.78rem;">Danach diese Seite einfach neu laden.</p>
+  </div>
+</div>
+
+<header>
+  <div class="title-block">
+    <h1>🏐 Kistenliste Herren 2</h1>
+    <div class="sub">Kisten- &amp; Strafenmanagement</div>
+  </div>
+  <button class="admin-toggle" id="admin-toggle-btn" onclick="openAdminModal()">
+    <span id="admin-toggle-icon">🔒</span> <span id="admin-toggle-label">Admin</span>
+  </button>
+</header>
+
+<main>
+  <!-- VIEW 1: KISTENSTAND (öffentlich) -->
+  <section id="view-stand" class="view active">
+    <button class="share-btn" onclick="openShareModal()">
+      <span class="ic">📤</span> Kistenstand teilen
+    </button>
+
+    <div class="summary-bar">
+      <div class="summary-box"><div class="num" id="sum-total" style="color:var(--text)">0</div><div class="lbl">Gesamt-Saldo</div></div>
+      <div class="summary-box"><div class="num" id="sum-debt" style="color:var(--danger)">0</div><div class="lbl">Offene Strafkisten</div></div>
+      <div class="summary-box"><div class="num" id="sum-players">0</div><div class="lbl">Spieler</div></div>
+    </div>
+
+    <div id="player-list"></div>
+
+    <div class="settings-link" id="manage-toggle-wrap" style="display:none;">
+      <button onclick="toggleManage()">⚙️ Spieler verwalten</button>
+    </div>
+
+    <div class="card" id="manage-panel" style="display:none; margin-top:10px;">
+      <div class="section-label" style="margin-top:0;">Spieler hinzufügen</div>
+      <div class="add-player-row">
+        <input type="text" id="new-player-name" placeholder="Name eingeben...">
+        <button onclick="addPlayer()">+ Add</button>
+      </div>
+      <div class="section-label">Spieler entfernen</div>
+      <div id="manage-list"></div>
+    </div>
+  </section>
+
+  <!-- VIEW 2: KISTE BUCHEN (Admin) -->
+  <section id="view-buchen" class="view">
+    <div id="buchen-locked" class="locked-card" style="display:none;">
+      <div class="ic">🔒</div>
+      <h3>Nur für Admins</h3>
+      <p>Nur Admins können Kisten buchen. Gib den Admin-PIN ein, um freizuschalten.</p>
+      <button onclick="openAdminModal()">PIN eingeben</button>
+    </div>
+
+    <div id="buchen-content">
+      <div class="section-label">Schritt 1 · Aktion</div>
+      <div class="action-choice">
+        <button id="action-add" class="add" onclick="selectAction('add')">
+          <span class="ic">📦➕</span> Kiste aufgebaut
+        </button>
+        <button id="action-remove" class="remove" onclick="selectAction('remove')">
+          <span class="ic">📦➖</span> Kiste abgebaut
+        </button>
+      </div>
+
+      <div class="section-label">Schritt 2 · Person</div>
+      <div class="name-grid" id="buchen-name-grid"></div>
+
+      <div class="section-label">Schritt 3 · Grund (optional)</div>
+      <div class="reason-presets" id="reason-presets"></div>
+      <textarea id="reason-text" rows="2" placeholder="z.B. Aufschlag ins Netz, zu spät zum Training..."></textarea>
+
+      <button class="submit-btn" id="submit-booking" onclick="submitBooking()" disabled>Buchung speichern</button>
+
+      <div class="section-label" style="margin-top:26px;">Letzte Buchungen</div>
+      <div id="history-list"></div>
+    </div>
+  </section>
+
+  <!-- VIEW 3: LOSTOPF (Admin) -->
+  <section id="view-lostopf" class="view">
+    <div id="lostopf-locked" class="locked-card" style="display:none;">
+      <div class="ic">🔒</div>
+      <h3>Nur für Admins</h3>
+      <p>Nur Admins können den Lostopf ziehen. Gib den Admin-PIN ein, um freizuschalten.</p>
+      <button onclick="openAdminModal()">PIN eingeben</button>
+    </div>
+
+    <div id="lostopf-content">
+      <div class="card" style="text-align:center;">
+        <div style="font-weight:700; margin-bottom:6px;">Wer muss die nächste Kiste besorgen?</div>
+        <div style="color:var(--text-dim); font-size:0.82rem;">
+          Jede offene Strafkiste = 1 Los. Wer mehr schuldet, hat höhere Chancen gezogen zu werden.
+        </div>
+      </div>
+      <div class="lostopf-pool" id="lostopf-pool"></div>
+      <button class="draw-btn" id="draw-btn" onclick="drawLos()">🎲 Los ziehen!</button>
+      <div class="result-box" id="result-box">
+        <div class="lbl">Es hat getroffen:</div>
+        <div class="winner" id="winner-name">–</div>
+        <div class="sub">Diese Person besorgt die nächste Kiste 🍻</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- VIEW 4: STRAFENKATALOG -->
+  <section id="view-katalog" class="view">
+    <div class="section-label" style="margin-top:0;">Strafenkatalog</div>
+    <div id="katalog-list"></div>
+
+    <div id="katalog-admin-block" style="display:none;">
+      <div class="card">
+        <div class="section-label" style="margin-top:0;">Neues Vergehen hinzufügen</div>
+        <div class="katalog-add-form">
+          <input type="text" id="katalog-new-name" placeholder="Vergehen, z.B. Zu spät zum Training">
+          <div class="row2">
+            <input type="text" id="katalog-new-name-mobile" style="display:none;">
+            <input type="number" id="katalog-new-cost" placeholder="Kisten" min="1" step="1">
+          </div>
+          <button onclick="addKatalogEntry()">+ Vergehen speichern</button>
+        </div>
+      </div>
+
+      <div class="section-label">Strafe buchen</div>
+      <div class="card">
+        <div class="section-label" style="margin-top:0;">Person</div>
+        <div class="name-grid" id="strafe-name-grid"></div>
+        <div class="section-label">Vergehen</div>
+        <div id="strafe-katalog-grid"></div>
+        <button class="submit-btn" id="strafe-submit-btn" onclick="submitKatalogStrafe()" disabled>Strafe buchen</button>
+      </div>
+    </div>
+
+    <div id="katalog-viewonly-note" class="card" style="display:none; text-align:center; color:var(--text-dim); font-size:0.82rem;">
+      Nur Admins können den Katalog bearbeiten oder Strafen buchen.
+    </div>
+  </section>
+
+  <!-- VIEW 5: STRAFENÜBERSICHT (öffentlich) -->
+  <section id="view-strafen" class="view">
+    <div class="section-label" style="margin-top:0;">Strafenübersicht</div>
+    <div style="color:var(--text-dim); font-size:0.8rem; margin-bottom:14px;">
+      Alle laut Strafenkatalog gebuchten Vergehen pro Spieler.
+    </div>
+    <div id="strafen-overview-list"></div>
+  </section>
+</main>
+
+<nav class="tabbar">
+  <button class="tab-btn active" data-view="view-stand" onclick="switchView('view-stand')">
+    <span class="ic">📊</span> Kistenstand
+  </button>
+  <button class="tab-btn" data-view="view-buchen" onclick="switchView('view-buchen')">
+    <span class="ic">✍️</span><span class="lock-badge" id="lock-buchen">🔒</span> Buchen
+  </button>
+  <button class="tab-btn" data-view="view-lostopf" onclick="switchView('view-lostopf')">
+    <span class="ic">🎲</span><span class="lock-badge" id="lock-lostopf">🔒</span> Lostopf
+  </button>
+  <button class="tab-btn" data-view="view-katalog" onclick="switchView('view-katalog')">
+    <span class="ic">📖</span> Katalog
+  </button>
+  <button class="tab-btn" data-view="view-strafen" onclick="switchView('view-strafen')">
+    <span class="ic">📋</span> Strafen
+  </button>
+</nav>
+
+<div class="toast" id="toast"></div>
+
+<!-- SHARE MODAL -->
+<div class="overlay" id="share-overlay">
+  <div class="overlay-toolbar">
+    <button onclick="shareStand()">📤 Teilen</button>
+    <button class="primary" onclick="closeShareModal()">Schließen</button>
+  </div>
+  <div id="share-card">
+    <div class="share-header">
+      <h2>🏐 Kistenliste Herren 2</h2>
+      <div class="share-date" id="share-date"></div>
+    </div>
+    <div id="share-rows"></div>
+    <div class="share-footer">Stand vom Screenshot – Kisten- &amp; Strafenmanagement</div>
+  </div>
+</div>
+
+<!-- ADMIN MODAL -->
+<div class="overlay" id="admin-overlay">
+  <div class="overlay-toolbar">
+    <button class="primary" onclick="closeAdminModal()">Schließen</button>
+  </div>
+  <div id="admin-card">
+    <div id="admin-login-block">
+      <h3>🔒 Admin-Anmeldung</h3>
+      <p>Gib den Admin-PIN ein, um Buchungen, Lostopf und Katalog freizuschalten.</p>
+      <input type="password" id="admin-pin-input" inputmode="numeric" placeholder="PIN">
+      <button class="submit-btn" onclick="attemptAdminLogin()">Freischalten</button>
+    </div>
+    <div id="admin-loggedin-block">
+      <div class="admin-status-row">✅ Admin-Modus aktiv</div>
+      <div class="section-label" style="margin-top:0; text-align:left;">PIN ändern</div>
+      <div class="pin-change-row">
+        <input type="password" id="admin-new-pin" inputmode="numeric" placeholder="Neuer PIN (mind. 4 Zeichen)">
+        <button onclick="changeAdminPinHandler()">Speichern</button>
+      </div>
+      <button class="logout-btn" onclick="adminLogout()">Abmelden auf diesem Gerät</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ---------------- KONSTANTEN ---------------- */
+const LOCAL_ADMIN_KEY = "kistenliste_isadmin_v2";
+const POLL_INTERVAL_MS = 20000;
+
+const DEFAULT_DATA = () => ({
+  players: [
+    { id: "p1", name: "Tobias", score: -3 },
+    { id: "p2", name: "Markus", score: 2 },
+    { id: "p3", name: "Simon", score: 0 },
+    { id: "p4", name: "Dennis", score: -1 },
+    { id: "p5", name: "Fabian", score: 5 },
+    { id: "p6", name: "Nico", score: -2 },
+    { id: "p7", name: "Julian", score: 1 },
+    { id: "p8", name: "Patrick", score: -4 }
+  ],
+  history: [
+    { id: "h1", playerId: "p1", playerName: "Tobias", type: "add", amount: 1, reason: "Aufschlag ins Netz", catalogId: null, date: new Date().toISOString() },
+    { id: "h2", playerId: "p6", playerName: "Nico", type: "add", amount: 1, reason: "Zu spät zum Training", catalogId: null, date: new Date().toISOString() },
+    { id: "h3", playerId: "p5", playerName: "Fabian", type: "remove", amount: 1, reason: "Kiste aus Sieg spendiert", catalogId: null, date: new Date().toISOString() }
+  ],
+  katalog: [
+    { id: "k1", name: "Zu spät zum Training", cost: 1 },
+    { id: "k2", name: "Aufschlag ins Netz (Wettkampf)", cost: 1 },
+    { id: "k3", name: "Handy klingelt während Training", cost: 2 },
+    { id: "k4", name: "Ausrüstung vergessen", cost: 1 }
+  ]
+});
+
+const REASON_PRESETS = [
+  "Aufschlag ins Netz",
+  "Zu spät zum Training",
+  "Eigenfehler im Match",
+  "Verloren gewettet",
+  "Geburtstag",
+  "Sonstiges"
+];
+
+/* ---------------- STATE ---------------- */
+let state = { players: [], history: [], katalog: [] };
+let isAdmin = false;
+let adminPin = "1234";
+let bookingAction = null;
+let bookingPlayerId = null;
+let bookingReason = "";
+let strafePlayerId = null;
+let strafeKatalogId = null;
+let pollTimer = null;
+
+/* ---------------- GITHUB-KONFIGURATION ----------------
+   Hier deine drei Werte eintragen (siehe Anleitung):
+   1) owner: dein GitHub-Benutzername
+   2) repo:  der Name des Daten-Repos (NUR für die JSON-Datei, nicht der Seiten-Repo!)
+   3) token: ein Fine-Grained Personal Access Token, der NUR Zugriff auf
+             genau dieses Daten-Repo hat, mit Berechtigung "Contents: Read and write"
+------------------------------------------------------------ */
+const GITHUB_CONFIG = {
+  owner: "lbms57",
+  repo: "kistenliste-data",
+  path: "state.json",
+  branch: "main",
+  token: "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"
+};
+
+function isGithubConfigured() {
+  return GITHUB_CONFIG.owner && GITHUB_CONFIG.owner !== "DEIN-GITHUB-USERNAME" &&
+         GITHUB_CONFIG.token && GITHUB_CONFIG.token !== "DEIN-TOKEN-HIER";
+}
+
+/* ---------------- STORAGE HELPERS (GitHub Contents API) ---------------- */
+let currentSha = null;
+let lastSaveError = false;
+
+function b64EncodeUnicode(str) {
+  return btoa(encodeURIComponent(str).replace(/%([0-9A-F]{2})/g, (match, p1) => String.fromCharCode(parseInt(p1, 16))));
+}
+function b64DecodeUnicode(b64) {
+  const clean = b64.replace(/\n/g, "");
+  return decodeURIComponent(atob(clean).split("").map(c => "%" + ("00" + c.charCodeAt(0).toString(16)).slice(-2)).join(""));
+}
+
+function githubApiUrl() {
+  return `https://api.github.com/repos/${GITHUB_CONFIG.owner}/${GITHUB_CONFIG.repo}/contents/${GITHUB_CONFIG.path}`;
+}
+
+async function githubGetFile() {
+  const url = githubApiUrl() + `?ref=${encodeURIComponent(GITHUB_CONFIG.branch)}`;
+  const res = await fetch(url, {
+    headers: { "Authorization": `Bearer ${GITHUB_CONFIG.token}`, "Accept": "application/vnd.github+json" }
+  });
+  if (res.status === 404) return null;
+  if (!res.ok) {
+    const body = await res.json().catch(() => ({}));
+    throw { status: res.status, body };
+  }
+  const data = await res.json();
+  return { sha: data.sha, content: b64DecodeUnicode(data.content) };
+}
+
+async function githubPutFile(contentStr, sha) {
+  const body = {
+    message: "Kistenliste-Update " + new Date().toISOString(),
+    content: b64EncodeUnicode(contentStr),
+    branch: GITHUB_CONFIG.branch
+  };
+  if (sha) body.sha = sha;
+  const res = await fetch(githubApiUrl(), {
+    method: "PUT",
+    headers: {
+      "Authorization": `Bearer ${GITHUB_CONFIG.token}`,
+      "Accept": "application/vnd.github+json",
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify(body)
+  });
+  if (!res.ok) {
+    const errBody = await res.json().catch(() => ({}));
+    throw { status: res.status, body: errBody };
+  }
+  return await res.json();
+}
+
+async function loadSharedState() {
+  if (!isGithubConfigured()) { state = DEFAULT_DATA(); adminPin = "1234"; return; }
+  try {
+    const file = await githubGetFile();
+    if (file) {
+      const parsed = JSON.parse(file.content);
+      state = {
+        players: Array.isArray(parsed.players) ? parsed.players : [],
+        history: Array.isArray(parsed.history) ? parsed.history : [],
+        katalog: Array.isArray(parsed.katalog) ? parsed.katalog : []
+      };
+      adminPin = parsed.adminPin || "1234";
+      currentSha = file.sha;
+    } else {
+      const def = DEFAULT_DATA();
+      state = def;
+      adminPin = "1234";
+      const result = await githubPutFile(JSON.stringify({ ...def, adminPin }), null);
+      currentSha = result.content.sha;
+    }
+    lastSaveError = false;
+  } catch (e) {
+    console.error("Fehler beim Laden von GitHub:", e);
+    if (!state.players || state.players.length === 0) state = DEFAULT_DATA();
+    showToast("⚠️ Konnte nicht mit GitHub verbinden – Token/Repo prüfen");
+  }
+}
+
+async function saveSharedState(retryCount) {
+  retryCount = retryCount || 0;
+  if (!isGithubConfigured()) return;
+  try {
+    const payload = JSON.stringify({ players: state.players, history: state.history, katalog: state.katalog, adminPin });
+    const result = await githubPutFile(payload, currentSha);
+    currentSha = result.content.sha;
+    lastSaveError = false;
+  } catch (e) {
+    if (e && e.status === 409 && retryCount < 3) {
+      // Jemand anderes hat zwischenzeitlich gespeichert -> aktuellen Stand holen und erneut versuchen
+      try { const file = await githubGetFile(); if (file) currentSha = file.sha; } catch (e2) { /* ignore */ }
+      return saveSharedState(retryCount + 1);
+    }
+    console.error("Fehler beim Speichern auf GitHub:", e);
+    if (!lastSaveError) { showToast("⚠️ Speichern fehlgeschlagen – Internetverbindung/Token prüfen"); lastSaveError = true; }
+  }
+}
+
+function loadIsAdminLocal() {
+  try { return localStorage.getItem(LOCAL_ADMIN_KEY) === "true"; } catch (e) { return false; }
+}
+function setIsAdminLocal(val) {
+  try { localStorage.setItem(LOCAL_ADMIN_KEY, val ? "true" : "false"); } catch (e) { /* ignore */ }
+}
+
+function uid(prefix) { return prefix + "_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+
+/* ---------------- NAVIGATION ---------------- */
+function switchView(viewId) {
+  document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+  document.getElementById(viewId).classList.add("active");
+  document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+  document.querySelector(`.tab-btn[data-view="${viewId}"]`).classList.add("active");
+
+  if (viewId === "view-lostopf") renderLostopf();
+  if (viewId === "view-buchen") renderBuchenGrid();
+  if (viewId === "view-katalog") renderKatalog();
+  if (viewId === "view-strafen") renderStrafenUebersicht();
+  if (viewId === "view-stand") renderStand();
+}
+
+/* ---------------- ADMIN ---------------- */
+function renderAdminGates() {
+  const toggleBtn = document.getElementById("admin-toggle-btn");
+  const icon = document.getElementById("admin-toggle-icon");
+  const label = document.getElementById("admin-toggle-label");
+  toggleBtn.classList.toggle("on", isAdmin);
+  icon.textContent = isAdmin ? "🔓" : "🔒";
+  label.textContent = isAdmin ? "Admin" : "Admin";
+
+  document.getElementById("lock-buchen").style.display = isAdmin ? "none" : "block";
+  document.getElementById("lock-lostopf").style.display = isAdmin ? "none" : "block";
+
+  document.getElementById("buchen-locked").style.display = isAdmin ? "none" : "block";
+  document.getElementById("buchen-content").style.display = isAdmin ? "block" : "none";
+
+  document.getElementById("lostopf-locked").style.display = isAdmin ? "none" : "block";
+  document.getElementById("lostopf-content").style.display = isAdmin ? "block" : "none";
+
+  document.getElementById("manage-toggle-wrap").style.display = isAdmin ? "block" : "none";
+  if (!isAdmin) document.getElementById("manage-panel").style.display = "none";
+
+  document.getElementById("katalog-admin-block").style.display = isAdmin ? "block" : "none";
+  document.getElementById("katalog-viewonly-note").style.display = isAdmin ? "none" : "block";
+}
+
+function openAdminModal() {
+  document.getElementById("admin-login-block").style.display = isAdmin ? "none" : "block";
+  document.getElementById("admin-loggedin-block").style.display = isAdmin ? "block" : "none";
+  document.getElementById("admin-pin-input").value = "";
+  document.getElementById("admin-overlay").classList.add("show");
+}
+function closeAdminModal() {
+  document.getElementById("admin-overlay").classList.remove("show");
+}
+
+async function attemptAdminLogin() {
+  const input = document.getElementById("admin-pin-input").value.trim();
+  await loadSharedState(); // aktuellen PIN von GitHub nachladen, falls er von anderem Gerät geändert wurde
+  if (input && input === adminPin) {
+    isAdmin = true;
+    setIsAdminLocal(true);
+    renderAdminGates();
+    renderStand();
+    renderBuchenGrid();
+    renderKatalog();
+    closeAdminModal();
+    showToast("Admin-Modus aktiviert ✅");
+  } else {
+    showToast("Falscher PIN ❌");
+  }
+}
+
+function adminLogout() {
+  isAdmin = false;
+  setIsAdminLocal(false);
+  renderAdminGates();
+  renderStand();
+  renderBuchenGrid();
+  renderKatalog();
+  closeAdminModal();
+  switchView("view-stand");
+  showToast("Abgemeldet");
+}
+
+async function changeAdminPinHandler() {
+  const newPin = document.getElementById("admin-new-pin").value.trim();
+  if (!newPin || newPin.length < 4) { showToast("PIN muss mind. 4 Zeichen haben"); return; }
+  adminPin = newPin;
+  await saveSharedState();
+  if (!lastSaveError) {
+    showToast("PIN geändert ✅");
+    document.getElementById("admin-new-pin").value = "";
+  }
+}
+
+/* ---------------- VIEW 1: KISTENSTAND ---------------- */
+function initials(name) { return name.trim().split(/\s+/).map(w => w[0]).slice(0,2).join("").toUpperCase(); }
+
+function renderStand() {
+  const list = document.getElementById("player-list");
+  list.innerHTML = "";
+
+  if (state.players.length === 0) {
+    list.innerHTML = `<div class="empty-state"><div class="ic">🏐</div>Noch keine Spieler vorhanden.</div>`;
+  } else {
+    const sorted = [...state.players].sort((a,b) => a.score - b.score);
+    sorted.forEach(p => {
+      const row = document.createElement("div");
+      row.className = "player-row";
+      const scoreClass = p.score > 0 ? "pos" : p.score < 0 ? "neg" : "zero";
+      const scoreLabel = p.score > 0 ? `+${p.score}` : `${p.score}`;
+      row.innerHTML = `
+        <div class="player-info">
+          <div class="avatar">${initials(p.name)}</div>
+          <div>
+            <div class="player-name">${escapeHtml(p.name)}</div>
+            <div class="player-count">${p.score < 0 ? "schuldet " + Math.abs(p.score) + " Kiste(n)" : p.score > 0 ? "im Plus" : "ausgeglichen"}</div>
+          </div>
+        </div>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <div class="score ${scoreClass}">${scoreLabel}</div>
+          ${isAdmin ? `
+          <div class="adjust-btns">
+            <button class="btn-minus" onclick="adjustScore('${p.id}', -1)">−</button>
+            <button class="btn-plus" onclick="adjustScore('${p.id}', 1)">+</button>
+          </div>` : ``}
+        </div>
+      `;
+      list.appendChild(row);
+    });
+  }
+
+  const total = state.players.reduce((s,p) => s + p.score, 0);
+  const debt = state.players.filter(p => p.score < 0).reduce((s,p) => s + Math.abs(p.score), 0);
+  document.getElementById("sum-total").textContent = (total > 0 ? "+" : "") + total;
+  document.getElementById("sum-debt").textContent = debt;
+  document.getElementById("sum-players").textContent = state.players.length;
+
+  renderManageList();
+}
+
+async function adjustScore(playerId, delta) {
+  if (!isAdmin) return;
+  const p = state.players.find(pl => pl.id === playerId);
+  if (!p) return;
+  p.score += delta;
+  await saveSharedState();
+  renderStand();
+  renderLostopf();
+  showToast(`${p.name}: ${delta > 0 ? "+1" : "−1"} Kiste`);
+}
+
+function toggleManage() {
+  if (!isAdmin) return;
+  const panel = document.getElementById("manage-panel");
+  panel.style.display = panel.style.display === "none" ? "block" : "none";
+}
+
+async function addPlayer() {
+  if (!isAdmin) return;
+  const input = document.getElementById("new-player-name");
+  const name = input.value.trim();
+  if (!name) return;
+  state.players.push({ id: uid("p"), name: name, score: 0 });
+  input.value = "";
+  await saveSharedState();
+  renderStand();
+  renderBuchenGrid();
+  renderLostopf();
+  showToast(`${name} hinzugefügt`);
+}
+
+async function removePlayer(playerId) {
+  if (!isAdmin) return;
+  const p = state.players.find(pl => pl.id === playerId);
+  if (!p) return;
+  if (!confirm(`${p.name} wirklich entfernen? Der Kistenstand geht verloren.`)) return;
+  state.players = state.players.filter(pl => pl.id !== playerId);
+  await saveSharedState();
+  renderStand();
+  renderBuchenGrid();
+  renderLostopf();
+}
+
+function renderManageList() {
+  const el = document.getElementById("manage-list");
+  if (!isAdmin) { el.innerHTML = ""; return; }
+  if (state.players.length === 0) {
+    el.innerHTML = `<div style="color:var(--text-dim); font-size:0.85rem; padding:8px 4px;">Keine Spieler vorhanden.</div>`;
+    return;
+  }
+  el.innerHTML = state.players.map(p => `
+    <div class="player-manage-row">
+      <span>${escapeHtml(p.name)}</span>
+      <button onclick="removePlayer('${p.id}')">Entfernen</button>
+    </div>
+  `).join("");
+}
+
+/* ---------------- VIEW 2: KISTE BUCHEN ---------------- */
+function selectAction(type) {
+  if (!isAdmin) return;
+  bookingAction = type;
+  document.getElementById("action-add").classList.toggle("selected", type === "add");
+  document.getElementById("action-remove").classList.toggle("selected", type === "remove");
+  updateSubmitState();
+}
+
+function renderBuchenGrid() {
+  if (!isAdmin) return;
+  const grid = document.getElementById("buchen-name-grid");
+  if (state.players.length === 0) {
+    grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;">Keine Spieler vorhanden.</div>`;
+  } else {
+    grid.innerHTML = state.players.map(p => `
+      <button class="name-chip ${p.id === bookingPlayerId ? "selected" : ""}" onclick="selectBookingPlayer('${p.id}')">
+        ${escapeHtml(p.name)}
+      </button>
+    `).join("");
+  }
+
+  const presetsEl = document.getElementById("reason-presets");
+  presetsEl.innerHTML = REASON_PRESETS.map(r => `
+    <button class="preset-chip ${r === bookingReason ? "selected" : ""}" onclick="selectPreset('${escapeHtml(r).replace(/'/g,"\\'")}')">${escapeHtml(r)}</button>
+  `).join("");
+
+  renderHistory();
+}
+
+function selectBookingPlayer(playerId) {
+  bookingPlayerId = playerId;
+  renderBuchenGrid();
+  updateSubmitState();
+}
+
+function selectPreset(reason) {
+  bookingReason = reason === bookingReason ? "" : reason;
+  document.getElementById("reason-text").value = bookingReason === "Sonstiges" ? "" : bookingReason;
+  renderBuchenGrid();
+}
+
+document.getElementById("reason-text").addEventListener("input", (e) => { bookingReason = e.target.value; });
+
+function updateSubmitState() {
+  const btn = document.getElementById("submit-booking");
+  btn.disabled = !(bookingAction && bookingPlayerId);
+}
+
+async function submitBooking() {
+  if (!isAdmin) return;
+  if (!bookingAction || !bookingPlayerId) return;
+  const p = state.players.find(pl => pl.id === bookingPlayerId);
+  if (!p) return;
+
+  // 'add' = Kiste aufgebaut (Strafe) -> Stand sinkt; 'remove' = Kiste abgebaut (bezahlt) -> Stand steigt
+  const delta = bookingAction === "add" ? -1 : 1;
+  p.score += delta;
+
+  const reasonText = document.getElementById("reason-text").value.trim() || bookingReason || "";
+
+  state.history.unshift({
+    id: uid("h"), playerId: p.id, playerName: p.name,
+    type: bookingAction, amount: 1, reason: reasonText, catalogId: null,
+    date: new Date().toISOString()
+  });
+  state.history = state.history.slice(0, 60);
+
+  await saveSharedState();
+  showToast(`Gebucht: ${p.name} ${delta > 0 ? "+1" : "−1"}`);
+
+  bookingAction = null; bookingPlayerId = null; bookingReason = "";
+  document.getElementById("reason-text").value = "";
+  document.getElementById("action-add").classList.remove("selected");
+  document.getElementById("action-remove").classList.remove("selected");
+  updateSubmitState();
+  renderBuchenGrid();
+  renderStand();
+  renderLostopf();
+}
+
+function renderHistory() {
+  const el = document.getElementById("history-list");
+  if (!state.history || state.history.length === 0) {
+    el.innerHTML = `<div class="empty-state" style="padding:20px;">Noch keine Buchungen.</div>`;
+    return;
+  }
+  el.innerHTML = state.history.slice(0, 8).map(h => {
+    const d = new Date(h.date);
+    const dateStr = d.toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit" }) + " " + d.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" });
+    const icon = h.type === "add" ? "📦➕" : "📦➖";
+    const amt = h.amount || 1;
+    const deltaLabel = h.type === "add" ? `−${amt}` : `+${amt}`;
+    const deltaClass = h.type === "add" ? "neg" : "pos";
+    return `
+      <div class="card" style="margin-bottom:8px; padding:12px 14px;">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <div>
+            <span style="font-weight:700;">${icon} ${escapeHtml(h.playerName)}</span>
+            ${h.reason ? `<div style="font-size:0.78rem; color:var(--text-dim); margin-top:3px;">${escapeHtml(h.reason)}${h.catalogId ? " (Katalog)" : ""}</div>` : ""}
+          </div>
+          <div style="text-align:right;">
+            <div class="score ${deltaClass}" style="font-size:0.9rem; padding:2px 8px;">${deltaLabel}</div>
+            <div style="font-size:0.68rem; color:var(--text-dim); margin-top:3px;">${dateStr}</div>
+          </div>
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+/* ---------------- VIEW 3: LOSTOPF ---------------- */
+function buildPool() {
+  const pool = [];
+  state.players.forEach(p => {
+    const score = Number(p.score) || 0;
+    if (score < 0) {
+      const tickets = Math.round(Math.abs(score));
+      for (let i = 0; i < tickets; i++) pool.push(p);
+    }
+  });
+  return pool;
+}
+
+function renderLostopf() {
+  if (!isAdmin) return;
+  const pool = buildPool();
+  const poolEl = document.getElementById("lostopf-pool");
+  const btn = document.getElementById("draw-btn");
+  document.getElementById("result-box").classList.remove("show");
+
+  if (pool.length === 0) {
+    poolEl.innerHTML = `<div class="empty-state"><div class="ic">🎉</div>Niemand hat offene Strafkisten!</div>`;
+    btn.disabled = true;
+  } else {
+    const counts = {};
+    pool.forEach(p => { counts[p.name] = (counts[p.name] || 0) + 1; });
+    poolEl.innerHTML = Object.entries(counts).map(([name, count]) => `<span class="los">${escapeHtml(name)} × ${count}</span>`).join("");
+    btn.disabled = false;
+  }
+}
+
+function drawLos() {
+  if (!isAdmin) return;
+  const pool = buildPool();
+  if (pool.length === 0) return;
+  const winner = pool[Math.floor(Math.random() * pool.length)];
+  const resultBox = document.getElementById("result-box");
+  document.getElementById("winner-name").textContent = winner.name;
+  resultBox.classList.remove("show");
+  void resultBox.offsetWidth;
+  resultBox.classList.add("show");
+}
+
+/* ---------------- VIEW 4: STRAFENKATALOG ---------------- */
+function renderKatalog() {
+  const listEl = document.getElementById("katalog-list");
+  const sorted = [...state.katalog].sort((a,b) => a.name.localeCompare(b.name, "de"));
+
+  if (sorted.length === 0) {
+    listEl.innerHTML = `<div class="empty-state"><div class="ic">📖</div>Noch keine Vergehen im Katalog.</div>`;
+  } else {
+    listEl.innerHTML = sorted.map(k => `
+      <div class="katalog-row">
+        <div>
+          <div class="k-name">${escapeHtml(k.name)}</div>
+          <div class="k-cost">${k.cost} Kiste${k.cost === 1 ? "" : "n"}</div>
+        </div>
+        <div class="k-right">
+          <div class="katalog-cost-badge">−${k.cost}</div>
+          ${isAdmin ? `<button class="k-del-btn" onclick="removeKatalogEntry('${k.id}')">Löschen</button>` : ``}
+        </div>
+      </div>
+    `).join("");
+  }
+
+  if (isAdmin) renderStrafeBuchenForm();
+}
+
+async function addKatalogEntry() {
+  if (!isAdmin) return;
+  const nameInput = document.getElementById("katalog-new-name");
+  const costInput = document.getElementById("katalog-new-cost");
+  const name = nameInput.value.trim();
+  const cost = parseInt(costInput.value, 10);
+  if (!name || !cost || cost < 1) { showToast("Bitte Name und gültige Kisten-Anzahl angeben"); return; }
+
+  state.katalog.push({ id: uid("k"), name, cost });
+  nameInput.value = ""; costInput.value = "";
+  await saveSharedState();
+  renderKatalog();
+  showToast("Vergehen hinzugefügt");
+}
+
+async function removeKatalogEntry(katalogId) {
+  if (!isAdmin) return;
+  if (!confirm("Dieses Vergehen wirklich aus dem Katalog löschen?")) return;
+  state.katalog = state.katalog.filter(k => k.id !== katalogId);
+  if (strafeKatalogId === katalogId) strafeKatalogId = null;
+  await saveSharedState();
+  renderKatalog();
+}
+
+function renderStrafeBuchenForm() {
+  const nameGrid = document.getElementById("strafe-name-grid");
+  if (state.players.length === 0) {
+    nameGrid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;">Keine Spieler vorhanden.</div>`;
+  } else {
+    nameGrid.innerHTML = state.players.map(p => `
+      <button class="name-chip ${p.id === strafePlayerId ? "selected" : ""}" onclick="selectStrafePlayer('${p.id}')">${escapeHtml(p.name)}</button>
+    `).join("");
+  }
+
+  const katGrid = document.getElementById("strafe-katalog-grid");
+  const sorted = [...state.katalog].sort((a,b) => a.name.localeCompare(b.name, "de"));
+  if (sorted.length === 0) {
+    katGrid.innerHTML = `<div class="empty-state">Noch keine Vergehen im Katalog vorhanden.</div>`;
+  } else {
+    katGrid.innerHTML = sorted.map(k => `
+      <button class="katalog-chip ${k.id === strafeKatalogId ? "selected" : ""}" onclick="selectStrafeKatalog('${k.id}')">
+        <span>${escapeHtml(k.name)}</span><span>−${k.cost}</span>
+      </button>
+    `).join("");
+  }
+
+  updateStrafeSubmitState();
+}
+
+function selectStrafePlayer(playerId) { strafePlayerId = playerId; renderStrafeBuchenForm(); }
+function selectStrafeKatalog(katalogId) { strafeKatalogId = katalogId; renderStrafeBuchenForm(); }
+
+function updateStrafeSubmitState() {
+  document.getElementById("strafe-submit-btn").disabled = !(strafePlayerId && strafeKatalogId);
+}
+
+async function submitKatalogStrafe() {
+  if (!isAdmin) return;
+  if (!strafePlayerId || !strafeKatalogId) return;
+  const p = state.players.find(pl => pl.id === strafePlayerId);
+  const k = state.katalog.find(kk => kk.id === strafeKatalogId);
+  if (!p || !k) return;
+
+  p.score -= k.cost;
+  state.history.unshift({
+    id: uid("h"), playerId: p.id, playerName: p.name,
+    type: "add", amount: k.cost, reason: k.name, catalogId: k.id,
+    date: new Date().toISOString()
+  });
+  state.history = state.history.slice(0, 60);
+
+  await saveSharedState();
+  showToast(`Strafe gebucht: ${p.name} −${k.cost} (${k.name})`);
+
+  strafePlayerId = null; strafeKatalogId = null;
+  renderKatalog();
+  renderStand();
+  renderLostopf();
+  renderStrafenUebersicht();
+}
+
+/* ---------------- VIEW 5: STRAFENÜBERSICHT ---------------- */
+function renderStrafenUebersicht() {
+  const el = document.getElementById("strafen-overview-list");
+  if (state.players.length === 0) {
+    el.innerHTML = `<div class="empty-state"><div class="ic">📋</div>Keine Spieler vorhanden.</div>`;
+    return;
+  }
+
+  const withTotals = state.players.map(p => {
+    const entries = state.history.filter(h => h.catalogId && h.playerId === p.id).sort((a,b) => new Date(b.date) - new Date(a.date));
+    const total = entries.reduce((s,e) => s + (e.amount || 0), 0);
+    return { player: p, entries, total };
+  });
+
+  withTotals.sort((a,b) => b.total - a.total);
+
+  el.innerHTML = withTotals.map(({player, entries, total}) => `
+    <div class="strafen-person-card">
+      <div class="strafen-person-head">
+        <div class="player-name">${escapeHtml(player.name)}</div>
+        <div class="katalog-cost-badge">${total > 0 ? "−" + total : "0"}</div>
+      </div>
+      ${entries.length === 0
+        ? `<div style="color:var(--text-dim); font-size:0.78rem;">Keine Strafen laut Katalog gebucht.</div>`
+        : entries.slice(0, 5).map(e => `
+            <div class="strafen-entry">
+              <span>${escapeHtml(e.reason)}</span>
+              <span class="amt">−${e.amount}</span>
+            </div>
+          `).join("")
+      }
+    </div>
+  `).join("");
+}
+
+/* ---------------- SHARE / SCREENSHOT-ANSICHT ---------------- */
+function openShareModal() {
+  const rowsEl = document.getElementById("share-rows");
+  const dateEl = document.getElementById("share-date");
+  dateEl.textContent = "Stand vom " + new Date().toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit", year: "numeric" }) + ", " + new Date().toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }) + " Uhr";
+
+  if (state.players.length === 0) {
+    rowsEl.innerHTML = `<div class="empty-state">Keine Spieler vorhanden.</div>`;
+  } else {
+    const sorted = [...state.players].sort((a,b) => a.score - b.score);
+    rowsEl.innerHTML = sorted.map(p => {
+      const scoreClass = p.score > 0 ? "pos" : p.score < 0 ? "neg" : "zero";
+      const scoreLabel = p.score > 0 ? `+${p.score}` : `${p.score}`;
+      return `
+        <div class="share-row">
+          <div class="share-name"><div class="share-avatar">${initials(p.name)}</div>${escapeHtml(p.name)}</div>
+          <div class="share-score score ${scoreClass}">${scoreLabel}</div>
+        </div>
+      `;
+    }).join("");
+  }
+  document.getElementById("share-overlay").classList.add("show");
+}
+function closeShareModal() { document.getElementById("share-overlay").classList.remove("show"); }
+
+function buildShareText() {
+  const sorted = [...state.players].sort((a,b) => a.score - b.score);
+  const lines = sorted.map(p => `${p.name}: ${p.score > 0 ? "+"+p.score : p.score}`);
+  const dateStr = new Date().toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit", year: "numeric" });
+  return `🏐 Kistenliste Herren 2 – Stand vom ${dateStr}\n\n` + lines.join("\n");
+}
+
+async function shareStand() {
+  const text = buildShareText();
+  if (navigator.share) {
+    try { await navigator.share({ title: "Kistenliste Herren 2", text }); return; } catch (e) { /* Fallback unten */ }
+  }
+  try { await navigator.clipboard.writeText(text); showToast("Stand in Zwischenablage kopiert 📋"); }
+  catch (e) { showToast("Teilen wird auf diesem Gerät nicht unterstützt"); }
+}
+
+/* ---------------- LIVE-SYNC (POLLING) ----------------
+   Fragt regelmäßig den GitHub-Stand ab. Bei ~14 Personen und 20s Intervall
+   bleibt das deutlich unter dem GitHub API Limit von 5000 Anfragen/Stunde
+   pro Token. */
+async function pollSharedState() {
+  if (!isGithubConfigured()) return;
+  try {
+    const file = await githubGetFile();
+    if (file) {
+      const parsed = JSON.parse(file.content);
+      const newStr = JSON.stringify(parsed);
+      const oldStr = JSON.stringify({ players: state.players, history: state.history, katalog: state.katalog, adminPin });
+      if (newStr !== oldStr) {
+        state = {
+          players: Array.isArray(parsed.players) ? parsed.players : [],
+          history: Array.isArray(parsed.history) ? parsed.history : [],
+          katalog: Array.isArray(parsed.katalog) ? parsed.katalog : []
+        };
+        adminPin = parsed.adminPin || adminPin;
+        currentSha = file.sha;
+        // Nur öffentliche/derivierte Ansichten automatisch neu zeichnen,
+        // um laufende Admin-Eingaben nicht zu stören.
+        const activeView = document.querySelector(".view.active").id;
+        if (activeView === "view-stand") renderStand();
+        if (activeView === "view-strafen") renderStrafenUebersicht();
+        if (activeView === "view-lostopf" && isAdmin) renderLostopf();
+        if (activeView === "view-katalog") renderKatalog();
+      }
+      lastSaveError = false;
+    }
+  } catch (e) { /* Netzwerkfehler beim Poll -> beim naechsten Versuch erneut probieren */ }
+}
+
+function startPolling() {
+  if (pollTimer) clearInterval(pollTimer);
+  pollTimer = setInterval(pollSharedState, POLL_INTERVAL_MS);
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") pollSharedState();
+  });
+}
+
+/* ---------------- UTIL ---------------- */
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(showToast._timer);
+  showToast._timer = setTimeout(() => t.classList.remove("show"), 1800);
+}
+function escapeHtml(str) {
+  const div = document.createElement("div");
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+/* ---------------- INIT ---------------- */
+async function init() {
+  if (!isGithubConfigured()) {
+    document.getElementById("config-missing").style.display = "flex";
+    return;
+  }
+  isAdmin = loadIsAdminLocal();
+  await loadSharedState();
+  renderAdminGates();
+  renderStand();
+  renderBuchenGrid();
+  renderKatalog();
+  renderStrafenUebersicht();
+  startPolling();
+}
+init();
+</script>
+</body>
+</html>
